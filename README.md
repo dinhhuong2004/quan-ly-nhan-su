@@ -4,24 +4,29 @@ Công cụ Python đọc file Excel (`.xlsx`) danh sách cán bộ, kiểm tra c
 liệu, thống kê và vẽ biểu đồ. Dự án dùng để thực hành phân tích dữ liệu nhân sự
 trên **dữ liệu giả lập**, không dùng dữ liệu cán bộ thật.
 
-Dự án có 3 phần:
+Dự án có 4 phần:
 
 - **`app.py`**: chương trình dòng lệnh. Hỏi đường dẫn file, tóm tắt dữ liệu, cho
-  chọn tính năng, rồi xuất báo cáo Excel và biểu đồ HTML.
+  chọn tính năng, rồi xuất báo cáo Excel và biểu đồ HTML. File này cũng chứa toàn
+  bộ các hàm phân tích mà giao diện và notebook dùng lại.
+- **`ui.py`**: giao diện web (Streamlit). Tải file lên, xem tóm tắt, bảng và biểu
+  đồ theo từng tab, tải báo cáo Excel về máy. Chạy ngay trên máy, không cần Docker
+  hay máy chủ.
 - **`phan_tich.ipynb`**: notebook chạy từng bước, xem bảng và biểu đồ ngay trong
   VS Code, kèm thêm các phân tích mở rộng.
 - **`create_gialap.py`**: tạo file dữ liệu giả `gialap.xlsx` để thực hành.
 
-| Phân tích | `app.py` | Notebook |
-|---|:---:|:---:|
-| Cán bộ chưa có số điện thoại (liệt kê họ tên, địa chỉ) | ✓ | ✓ |
-| Kiểm tra ngày sinh: tuổi phải từ 12 trở lên | ✓ | ✓ |
-| Cơ cấu nhân sự theo phòng ban và giới tính | | ✓ |
-| Thâm niên công tác | | ✓ |
-| Kiểm tra ngày vào làm hợp lệ | | ✓ |
+| Phân tích | `app.py` (dòng lệnh) | `ui.py` (giao diện) | Notebook |
+|---|:---:|:---:|:---:|
+| Cán bộ chưa có số điện thoại (liệt kê họ tên, địa chỉ) | ✓ | ✓ | ✓ |
+| Kiểm tra ngày sinh: tuổi phải từ 12 trở lên | ✓ | ✓ | ✓ |
+| Cơ cấu nhân sự theo phòng ban và giới tính | | ✓ | ✓ |
+| Thâm niên công tác | | ✓ | ✓ |
+| Kiểm tra ngày vào làm hợp lệ | | ✓ | ✓ |
 
 **Công nghệ:** Python, pandas (xử lý bảng), openpyxl (đọc/ghi Excel), Plotly
-(biểu đồ), Faker (sinh dữ liệu giả tiếng Việt), Jupyter (notebook).
+(biểu đồ), Streamlit (giao diện web), Faker (sinh dữ liệu giả tiếng Việt),
+Jupyter (notebook).
 
 ---
 
@@ -29,13 +34,17 @@ Dự án có 3 phần:
 
 ```text
 quan-ly-nhan-su/
-├── app.py                 # Chương trình phân tích chính (dòng lệnh)
+├── app.py                 # Các hàm phân tích + chương trình dòng lệnh
+├── ui.py                  # Giao diện web (Streamlit)
 ├── phan_tich.ipynb        # Notebook phân tích từng bước, có biểu đồ
 ├── create_gialap.py       # Tạo file dữ liệu giả gialap.xlsx
 ├── gialap.xlsx            # Dữ liệu mẫu: 200 cán bộ giả
 ├── requirements.txt       # Danh sách thư viện cần cài
 ├── tests/
-│   └── test_app.py        # Kiểm thử tự động
+│   ├── test_app.py        # Kiểm thử phần phân tích và tạo dữ liệu giả
+│   └── test_ui.py         # Kiểm thử giao diện
+├── .streamlit/
+│   └── config.toml        # Cấu hình giao diện: cỡ chữ, màu; chỉ mở trên máy này
 ├── .vscode/
 │   └── settings.json      # Để VS Code tự chọn môi trường .venv
 ├── .gitignore
@@ -60,17 +69,14 @@ trong VS Code, mở Terminal (`` Ctrl+` ``), rồi chạy:
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python app.py
+streamlit run ui.py
 ```
 
-Khi chương trình hỏi, nhập:
+Trình duyệt tự mở trang `http://localhost:8501` với dữ liệu mẫu `gialap.xlsx`.
+Nhấn `Ctrl+C` trong Terminal để tắt.
 
-```text
-Nhập đường dẫn file Excel (.xlsx): gialap.xlsx
-Lựa chọn (1/2/3): 3
-```
-
-Kết quả nằm trong thư mục `gialap_bao_cao/`.
+Muốn dùng bản dòng lệnh thì chạy `python app.py`, khi được hỏi thì nhập
+`gialap.xlsx` rồi chọn `3`. Kết quả nằm trong thư mục `gialap_bao_cao/`.
 
 ---
 
@@ -117,7 +123,7 @@ Kích hoạt thành công thì đầu dòng lệnh có chữ `(.venv)`.
 pip install -r requirements.txt
 ```
 
-Lệnh này cài pandas, openpyxl, plotly, faker, ipykernel và nbformat.
+Lệnh này cài pandas, openpyxl, plotly, streamlit, faker, ipykernel và nbformat.
 
 **Bước 5. Kiểm tra cài đặt**
 
@@ -213,10 +219,53 @@ Chương trình chạy theo các bước:
 Mở file `.html` bằng trình duyệt để xem biểu đồ. Có thể rê chuột lên cột để xem
 số liệu.
 
-### 3.4. Phân tích bằng notebook `phan_tich.ipynb`
+### 3.4. Dùng giao diện web `ui.py`
 
-Notebook dùng lại các hàm trong `app.py`, nên kết quả giống hệt chương trình dòng
-lệnh, nhưng xem được bảng và biểu đồ ngay dưới từng bước.
+```powershell
+streamlit run ui.py
+```
+
+Trình duyệt tự mở `http://localhost:8501`. Nếu không tự mở, hãy copy địa chỉ đó
+vào trình duyệt. Trang chạy ngay trên máy bạn: file tải lên không bị gửi đi đâu.
+Nhấn `Ctrl+C` trong Terminal để tắt.
+
+**Thanh bên trái:**
+
+1. **Dữ liệu:** chọn *File mẫu gialap.xlsx* hoặc *Tải file lên* rồi chọn file
+   `.xlsx`. Nếu file có nhiều sheet thì chọn sheet. **Ngày kiểm tra** là ngày dùng
+   để tính tuổi và thâm niên, mặc định là hôm nay.
+2. **Báo cáo:** nút **Tải báo cáo Excel** tải về một file gồm sheet tổng quan và
+   kết quả của tất cả các phân tích.
+
+**Phần chính:** dòng tóm tắt (tên file, sheet, người đầu tiên, ngày kiểm tra), 5
+thẻ chỉ số tổng hợp, và 6 tab:
+
+| Tab | Nội dung |
+|---|---|
+| Số điện thoại | Biểu đồ đã có / chưa có, danh sách người chưa có số điện thoại |
+| Ngày sinh | Biểu đồ kết quả kiểm tra, phân bố tuổi, danh sách người không đạt |
+| Cơ cấu phòng ban | Biểu đồ cột chồng theo giới tính, bảng số liệu (chỉ tính người đang công tác) |
+| Thâm niên | Phân bố theo nhóm thâm niên, bảng thâm niên theo phòng ban |
+| Ngày vào làm | Số ca theo từng loại lỗi, danh sách cần xem lại |
+| Dữ liệu gốc | Toàn bộ sheet đang phân tích |
+
+Rê chuột lên biểu đồ để xem số liệu. Bấm vào tiêu đề cột của bảng để sắp xếp.
+
+**Nhận diện cột:** giao diện tự tìm 8 cột theo tên cột tiếng Việt phổ biến: họ
+tên, địa chỉ, số điện thoại, ngày sinh, giới tính, phòng ban, ngày vào làm, trạng
+thái (ví dụ "Họ và tên", "SĐT", "Ngày tháng năm sinh", "Đơn vị"). Tab **Dữ liệu
+gốc** cho biết cột nào đã được nhận diện. File thiếu cột nào thì các tab cần cột
+đó hiện thông báo thay vì báo lỗi. Muốn phân tích được, hãy đổi tên cột trong
+file Excel cho khớp.
+
+**Đổi cỡ chữ, màu:** chỉnh mục `[theme]` trong `.streamlit/config.toml`, ví dụ
+`baseFontSize` (cỡ chữ), `baseFontWeight` (độ đậm), `primaryColor` (màu chủ đạo).
+
+### 3.5. Phân tích bằng notebook `phan_tich.ipynb`
+
+Notebook dùng lại các hàm trong `app.py`, nên kết quả giống hệt giao diện và
+chương trình dòng lệnh. Notebook hợp để thử nghiệm: sửa code trong từng ô và xem
+kết quả ngay.
 
 1. Mở `phan_tich.ipynb` trong VS Code.
 2. Bấm **Select Kernel** ở góc trên bên phải, chọn **Python Environments**, rồi
@@ -239,21 +288,25 @@ Mục 8 chỉ áp dụng cho `gialap.xlsx` tạo **cùng ngày** với ngày ch�
 vì tuổi được tính theo ngày hiện tại. Nếu mục 8 báo lệch, chạy lại
 `python create_gialap.py` để tạo lại dữ liệu rồi chạy lại notebook.
 
-### 3.5. Chạy kiểm thử
+### 3.6. Chạy kiểm thử
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
 Kiểm thử bao gồm: nhận diện cột, tính tuổi, phát hiện thiếu số điện thoại và
-ngày sinh không hợp lệ, xuất báo cáo, chạy `app.py` từ đầu đến cuối, và tạo dữ
-liệu giả theo cả 2 cách.
+ngày sinh không hợp lệ, cơ cấu phòng ban, thâm niên, kiểm tra ngày vào làm, xuất
+báo cáo, chạy `app.py` từ đầu đến cuối, tạo dữ liệu giả theo cả 2 cách, và chạy
+giao diện `ui.py` (không cần mở trình duyệt).
 
-### 3.6. Xử lý lỗi thường gặp
+### 3.7. Xử lý lỗi thường gặp
 
 | Lỗi | Cách xử lý |
 |---|---|
 | `running scripts is disabled on this system` khi kích hoạt `.venv` | Xem ghi chú ở Bước 3, mục 3.1 |
+| `streamlit : The term 'streamlit' is not recognized` | Chưa kích hoạt `.venv`. Kích hoạt lại, hoặc chạy `python -m streamlit run ui.py` |
+| Lần đầu chạy Streamlit hỏi email (`Email:`) | Không bắt buộc: nhấn Enter để bỏ qua. Câu hỏi chỉ xuất hiện một lần |
+| Trang giao diện không tự mở | Mở trình duyệt, vào `http://localhost:8501`. Nếu cổng đã bận, Streamlit dùng cổng khác (8502...) và in địa chỉ ra Terminal |
 | `ModuleNotFoundError: No module named 'pandas'` (hoặc thư viện khác) | Chưa kích hoạt `.venv`, hoặc chưa cài thư viện. Kích hoạt `.venv` rồi chạy lại `pip install -r requirements.txt` |
 | Notebook báo `notebook controller is DISPOSED` | Nhấn `Ctrl+Shift+P`, chọn **Developer: Reload Window**, rồi chọn lại kernel `.venv`. Nếu vẫn lỗi, cập nhật extension **Jupyter** trong tab Extensions |
 | Notebook báo `NameError: name ... is not defined` | Ô số 1 chưa chạy, hoặc kernel vừa khởi động lại. Chạy lại ô số 1, hoặc bấm **Run All** |

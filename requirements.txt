@@ -4,3 +4,4 @@ plotly>=5.24
 ipykernel>=6.29
 nbformat>=5.10
 faker>=30.0
+streamlit>=1.50

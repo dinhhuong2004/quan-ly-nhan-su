@@ -10,7 +10,11 @@ import pandas as pd
 from openpyxl import load_workbook
 
 from app import (
+    active_staff,
     analyze_birth_dates,
+    analyze_hire_dates,
+    analyze_seniority,
+    analyze_structure,
     analyze_missing_phones,
     calculate_age,
     export_reports,
@@ -263,6 +267,65 @@ class AnalysisTests(unittest.TestCase):
             generated_file = Path(temporary_directory) / "gialap.xlsx"
             self.assertTrue(generated_file.is_file())
             self.assertIn("200 hồ sơ giả", output.getvalue())
+
+
+
+class ExtendedAnalysisTests(unittest.TestCase):
+    TODAY = date(2026, 12, 10)
+
+    def setUp(self) -> None:
+        self.frame = pd.DataFrame(
+            {
+                "Họ tên": ["A", "B", "C", "D", "E", "F"],
+                "Giới tính": ["Nam", "Nữ", "Nữ", "Nam", "Nam", "Nữ"],
+                "Phòng ban": ["Kế toán", "Kế toán", "Nhân sự", "Nhân sự", "Nhân sự", "Kế toán"],
+                "Trạng thái": ["Đang công tác"] * 5 + ["Đã nghỉ việc"],
+                "Ngày sinh": ["01/01/1990", "01/01/1990", "01/01/2000", "không rõ", "01/01/1990", "01/01/1990"],
+                "Ngày vào làm": ["10/06/2026", "01/01/2016", "01/01/2017", "01/01/2020", None, "01/01/2030"],
+            }
+        )
+
+    def test_active_staff_drops_people_who_left(self) -> None:
+        self.assertEqual(active_staff(self.frame, "Trạng thái")["Họ tên"].tolist(), list("ABCDE"))
+        self.assertEqual(len(active_staff(self.frame, None)), 6)
+
+    def test_structure_counts_by_department_and_gender(self) -> None:
+        table = analyze_structure(active_staff(self.frame, "Trạng thái"), "Phòng ban", "Giới tính")
+
+        self.assertEqual(table.index[0], "Nhân sự")  # phòng đông nhất đứng đầu
+        self.assertEqual(table.loc["Nhân sự", "Nam"], 2)
+        self.assertEqual(table.loc["Kế toán", "Nữ"], 1)
+        self.assertEqual(table.loc["Tổng", "Tổng"], 5)
+
+    def test_seniority_groups_and_skips_missing_or_future_dates(self) -> None:
+        counts, by_department, missing = analyze_seniority(
+            self.frame, "Ngày vào làm", "Phòng ban", today=self.TODAY
+        )
+
+        self.assertEqual(counts["Dưới 1 năm"], 1)  # A: 0,5 năm
+        self.assertEqual(counts["5–10 năm"], 2)  # C: 9,9 năm; D: 6,9 năm
+        self.assertEqual(counts["Từ 10 năm"], 1)  # B: 10,9 năm
+        self.assertEqual(counts.sum(), 4)
+        self.assertEqual(missing, 2)  # E trống, F sau ngày kiểm tra
+        self.assertEqual(by_department.loc["Kế toán", "Số người"], 2)
+
+    def test_hire_dates_flag_each_problem_type(self) -> None:
+        report, counts = analyze_hire_dates(
+            self.frame, "Họ tên", "Ngày sinh", "Ngày vào làm", today=self.TODAY
+        )
+        result = dict(zip(report["Họ tên"], report["Kết quả"]))
+
+        self.assertEqual(
+            result,
+            {
+                "C": "Vào làm khi chưa đủ 18 tuổi",
+                "D": "Không kiểm tra được (ngày sinh lỗi)",
+                "E": "Trống/không đọc được",
+                "F": "Sau ngày kiểm tra",
+            },
+        )
+        self.assertEqual(counts["Hợp lệ"], 2)
+        self.assertEqual(report.loc[report["Họ tên"] == "C", "Dòng Excel"].item(), 4)
 
 
 if __name__ == "__main__":

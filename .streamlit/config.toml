@@ -1,0 +1,22 @@
+[browser]
+# Không gửi thống kê sử dụng ẩn danh về Streamlit
+gatherUsageStats = false
+
+[server]
+# Chỉ mở trên máy này, máy khác trong mạng không truy cập được
+address = "localhost"
+
+[theme]
+base = "light"
+# Màu chủ đạo trùng màu cột biểu đồ (nút, tab đang chọn, ô đang chọn)
+primaryColor = "#2878B5"
+# Chữ nội dung to và đậm hơn mặc định (mặc định 16px, độ đậm 400)
+baseFontSize = 17
+baseFontWeight = 500
+# Cỡ tiêu đề cố định theo px để không to lên theo baseFontSize: h1 (tên trang, như mặc định),
+# h2 (thanh bên), h3 (tiêu đề từng tab)
+headingFontSizes = ["44px", "24px", "26px"]
+headingFontWeights = [700, 700, 700]
+dataframeHeaderBackgroundColor = "#e8f1f9"
+dataframeHeaderTextColor = "#1f2328"
+showWidgetBorder = true

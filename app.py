@@ -15,7 +15,20 @@ ALIASES = {
     "address": ("dia chi", "noi o", "address"),
     "phone": ("so dien thoai", "dien thoai", "sdt", "phone", "mobile"),
     "birth_date": ("ngay sinh", "ngay thang nam sinh", "dob", "date of birth"),
+    "gender": ("gioi tinh", "gender"),
+    "department": ("phong ban", "don vi", "bo phan", "department"),
+    "hire_date": ("ngay vao lam", "ngay vao", "ngay tuyen dung", "hire date"),
+    "status": ("trang thai", "status"),
 }
+
+STATUS_LEFT = "Đã nghỉ việc"
+SENIORITY_GROUPS = ("Dưới 1 năm", "1–3 năm", "3–5 năm", "5–10 năm", "Từ 10 năm")
+HIRE_OK = "Hợp lệ"
+HIRE_UNDER_18 = "Vào làm khi chưa đủ 18 tuổi"
+HIRE_FUTURE = "Sau ngày kiểm tra"
+HIRE_MISSING = "Trống/không đọc được"
+HIRE_UNCHECKABLE = "Không kiểm tra được (ngày sinh lỗi)"
+HIRE_STATUSES = (HIRE_OK, HIRE_UNDER_18, HIRE_FUTURE, HIRE_MISSING, HIRE_UNCHECKABLE)
 
 
 def normalize_header(value: object) -> str:
@@ -112,6 +125,114 @@ def analyze_birth_dates(
         ),
     }
     return report.reset_index(drop=True), counts
+
+
+def active_staff(frame: pd.DataFrame, status_column: str | None) -> pd.DataFrame:
+    """Cán bộ đang công tác: bỏ những dòng có trạng thái "Đã nghỉ việc"."""
+    if status_column is None:
+        return frame
+    left = frame[status_column].astype("string").str.strip().eq(STATUS_LEFT).fillna(False)
+    return frame.loc[~left]
+
+
+def analyze_structure(
+    frame: pd.DataFrame,
+    department_column: str,
+    gender_column: str,
+) -> pd.DataFrame:
+    """Bảng số cán bộ theo phòng ban (dòng) và giới tính (cột), có dòng/cột Tổng."""
+    table = pd.crosstab(frame[department_column], frame[gender_column])
+    table["Tổng"] = table.sum(axis=1)
+    table = table.sort_values("Tổng", ascending=False)
+    table.loc["Tổng"] = table.sum()
+    return table
+
+
+def seniority_years(
+    frame: pd.DataFrame,
+    hire_date_column: str,
+    today: date | None = None,
+) -> pd.Series:
+    """Số năm công tác tính đến `today`. Ngày trống/sai/sau `today` cho ra NaN."""
+    current = pd.Timestamp(today or date.today())
+    hired = frame[hire_date_column].map(
+        lambda value: pd.to_datetime(value, errors="coerce", dayfirst=True)
+    )
+    years = (current - pd.to_datetime(hired)).dt.days / 365.25
+    return years.where(years >= 0)
+
+
+def analyze_seniority(
+    frame: pd.DataFrame,
+    hire_date_column: str,
+    department_column: str | None = None,
+    today: date | None = None,
+) -> tuple[pd.Series, pd.DataFrame | None, int]:
+    """Trả về (số người theo nhóm thâm niên, bảng theo phòng ban, số người không tính được)."""
+    years = seniority_years(frame, hire_date_column, today)
+    groups = pd.cut(
+        years,
+        bins=[0, 1, 3, 5, 10, float("inf")],
+        right=False,
+        labels=list(SENIORITY_GROUPS),
+    )
+    counts = groups.value_counts().reindex(list(SENIORITY_GROUPS)).astype(int)
+
+    by_department = None
+    if department_column is not None:
+        by_department = (
+            pd.DataFrame({"Phòng ban": frame[department_column], "Thâm niên": years})
+            .dropna(subset=["Thâm niên"])
+            .groupby("Phòng ban")["Thâm niên"]
+            .agg(["count", "mean", "max"])
+            .round(1)
+            .rename(columns={"count": "Số người", "mean": "Trung bình (năm)", "max": "Cao nhất (năm)"})
+            .sort_values("Trung bình (năm)", ascending=False)
+        )
+    return counts, by_department, int(years.isna().sum())
+
+
+def check_hire_date(birth_date: object, hire_date: object, today: date | None = None) -> str:
+    """Phân loại một ngày vào làm theo các trạng thái trong HIRE_STATUSES."""
+    current_date = today or date.today()
+    hired = pd.to_datetime(hire_date, errors="coerce", dayfirst=True)
+    if pd.isna(hired):
+        return HIRE_MISSING
+    if hired.date() > current_date:
+        return HIRE_FUTURE
+    age_at_hire = calculate_age(birth_date, hired.date())
+    if age_at_hire is None:
+        return HIRE_UNCHECKABLE
+    return HIRE_UNDER_18 if age_at_hire < 18 else HIRE_OK
+
+
+def analyze_hire_dates(
+    frame: pd.DataFrame,
+    name_column: str,
+    birth_date_column: str,
+    hire_date_column: str,
+    today: date | None = None,
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Danh sách ngày vào làm không hợp lệ và số lượng theo từng trạng thái."""
+    statuses = pd.Series(
+        [
+            check_hire_date(birth, hire, today)
+            for birth, hire in zip(frame[birth_date_column], frame[hire_date_column])
+        ],
+        index=frame.index,
+    )
+    invalid = statuses.ne(HIRE_OK)
+    report = pd.DataFrame(
+        {
+            "Dòng Excel": frame.index[invalid] + 2,
+            "Họ tên": frame.loc[invalid, name_column].values,
+            "Ngày sinh": frame.loc[invalid, birth_date_column].values,
+            "Ngày vào làm": frame.loc[invalid, hire_date_column].values,
+            "Kết quả": statuses.loc[invalid].values,
+        }
+    )
+    counts = {status: int(statuses.eq(status).sum()) for status in HIRE_STATUSES}
+    return report, counts
 
 
 def choose_column(
