@@ -1,0 +1,1084 @@
+% =============================================================================
+% BÁO CÁO PROJECT 1
+% Công cụ hỗ trợ phân tích và báo cáo dữ liệu nhân sự
+%
+% Biên dịch bằng XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX).
+% Chạy 2 lần để mục lục và danh sách hình được cập nhật.
+% Ảnh lấy từ thư mục ../images/ của dự án.
+% =============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% --- Font và tiếng Việt -------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic]
+\setmonofont{DejaVuSansMono}[
+  Extension = .ttf,
+  BoldFont  = *-Bold,
+  Scale     = 0.82]
+\usepackage[vietnamese]{babel}
+
+% --- Trình bày trang ----------------------------------------------------------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parskip}{0.4em}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.6em}{}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Project 1}
+\fancyhead[R]{\small Phân tích và báo cáo dữ liệu nhân sự}
+\fancyfoot[C]{\thepage}
+
+% --- Bảng, hình, code ---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{../images/}}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{booktabs,tabularx,array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\usepackage{enumitem}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\usepackage{xcolor}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codekw}{HTML}{0B57D0}
+\definecolor{codestr}{HTML}{A31515}
+\definecolor{codecom}{HTML}{6A737D}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{black!20},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  showstringspaces=false,
+  xleftmargin=0.5em, xrightmargin=0.5em,
+  aboveskip=0.6em, belowskip=0.6em}
+\lstdefinestyle{term}{language={}, keywordstyle={}, stringstyle={}, commentstyle={}}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+% \code{ten_ham}: chữ đơn cách, gõ được dấu gạch dưới mà không cần \_
+\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% =============================================================================
+\begin{document}
+
+% --- Trang bìa ----------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  {\large\bfseries ……(TÊN TRƯỜNG)……\par}
+  {\large ……(TÊN KHOA/VIỆN)……\par}
+  \vspace{4cm}
+  {\Large\bfseries BÁO CÁO PROJECT 1\par}
+  \vspace{1cm}
+  {\LARGE\bfseries XÂY DỰNG CÔNG CỤ HỖ TRỢ\\[0.3em]
+   PHÂN TÍCH VÀ BÁO CÁO DỮ LIỆU NHÂN SỰ\par}
+  \vspace{3cm}
+  \begin{tabular}{ll}
+    Sinh viên thực hiện: & …… \\
+    MSSV:                & …… \\
+    Lớp:                 & …… \\
+    Giảng viên hướng dẫn: & …… \\
+  \end{tabular}
+  \vfill
+  {\large Tháng 12 năm 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% =============================================================================
+\section{Giới thiệu}
+% =============================================================================
+
+\subsection{Đề bài}
+
+Project 1: \textbf{Xây dựng công cụ hỗ trợ phân tích và báo cáo dữ liệu nhân sự}.
+Từ khóa: Excel, Python, pandas, openpyxl, calamine, plotly. Yêu cầu:
+
+\begin{itemize}
+  \item Chương trình hỏi đường dẫn file Excel, tóm tắt dữ liệu (số cán bộ, tên
+        người đầu tiên), cho người dùng chọn tính năng, rồi thống kê và vẽ biểu đồ.
+  \item \textbf{Tính năng 1:} liệt kê các cán bộ chưa có số điện thoại, hiển thị
+        họ tên và địa chỉ.
+  \item \textbf{Tính năng 2:} kiểm tra ngày sinh, tuổi của cán bộ phải từ 12 trở lên.
+  \item Dữ liệu dùng để thử nghiệm là dữ liệu giả lập, lưu trong file
+        \code{gialap.xlsx}, không dùng dữ liệu cán bộ thật.
+\end{itemize}
+
+\subsection{Hướng tiếp cận}
+
+\begin{itemize}
+  \item Đọc file Excel bằng thư viện \textbf{pandas}, dùng \textbf{openpyxl}
+        làm engine đọc/ghi định dạng \code{.xlsx}.
+  \item Tự nhận diện cột theo tên cột tiếng Việt: bỏ dấu, chuẩn hóa chữ, rồi so
+        khớp với danh sách tên gọi khác nhau của cùng một trường (ví dụ ``Họ và tên'',
+        ``SĐT'', ``Ngày tháng năm sinh''). Nhờ đó công cụ chạy được với nhiều mẫu
+        file khác nhau mà không phải sửa code.
+  \item Tách riêng phần \textbf{phân tích} (\code{app.py}) khỏi phần
+        \textbf{giao diện}. Cùng một bộ hàm phân tích được dùng lại ở ba nơi:
+        chương trình dòng lệnh, notebook và giao diện web.
+  \item Sinh dữ liệu giả bằng \textbf{Faker} (tiếng Việt) và \textbf{cố ý chèn
+        sẵn các ca lỗi} với số lượng biết trước. Khi chạy phân tích, chỉ cần so số
+        ca phát hiện được với số ca đã chèn là biết công cụ đúng hay sai.
+  \item Vẽ biểu đồ tương tác bằng \textbf{Plotly}; làm giao diện web chạy trên
+        máy bằng \textbf{Streamlit}.
+\end{itemize}
+
+\subsection{Sản phẩm}
+
+Ngoài hai tính năng bắt buộc, công cụ có thêm ba phân tích mở rộng:
+
+\begin{enumerate}
+  \item Liệt kê cán bộ chưa có số điện thoại (họ tên, địa chỉ, dòng trong file Excel).
+  \item Kiểm tra ngày sinh: đủ 12 tuổi, dưới 12 tuổi, hoặc ngày sinh trống/sai.
+  \item Cơ cấu nhân sự đang công tác theo phòng ban và giới tính.
+  \item Thâm niên công tác theo nhóm năm và theo phòng ban.
+  \item Kiểm tra ngày vào làm: trống, sau ngày kiểm tra, hoặc vào làm khi chưa đủ 18 tuổi.
+  \item Xuất báo cáo ra file Excel và biểu đồ HTML.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{Ba cách sử dụng sản phẩm}
+  \begin{tabularx}{\linewidth}{@{}lLl@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Mô tả} & \textbf{Tính năng} \\
+    \midrule
+    \code{app.py}          & Chương trình dòng lệnh, đúng luồng của đề bài & 1, 2, 6 \\
+    \code{ui.py}           & Giao diện web chạy trên máy (Streamlit)       & 1--6 \\
+    \code{phan_tich.ipynb} & Notebook chạy từng bước, xem bảng và biểu đồ ngay & 1--6 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{03_co_cau_phong_ban.png}
+  \caption{Ảnh minh họa: giao diện web, tab Cơ cấu phòng ban}
+\end{figure}
+
+% =============================================================================
+\section{Tác giả}
+% =============================================================================
+
+\begin{itemize}
+  \item Tên nhóm: ……
+  \item Thành viên trong nhóm:
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Thành viên thực hiện}
+  \begin{tabularx}{\linewidth}{@{}rlLl@{}}
+    \toprule
+    \textbf{STT} & \textbf{Họ tên} & \textbf{MSSV} & \textbf{Công việc} \\
+    \midrule
+    1 & …… & …… & Toàn bộ dự án \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Môi trường hoạt động}
+% =============================================================================
+
+\begin{itemize}
+  \item \textbf{Phần cứng:} một máy tính cá nhân. Không cần máy chủ, không cần cơ
+        sở dữ liệu, không cần mạng sau khi đã cài thư viện.
+  \item \textbf{Hệ điều hành:} đã chạy thử trên Windows 10 Pro 64-bit. Code thuần
+        Python nên chạy được trên macOS và Linux.
+  \item \textbf{Mạng:} giao diện web chỉ mở trên \code{localhost} (cấu hình trong
+        \code{.streamlit/config.toml}), máy khác trong mạng LAN không truy cập được.
+        Đã tắt gửi thống kê sử dụng của Streamlit. File tải lên chỉ được xử lý
+        trong bộ nhớ.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Phần mềm và thư viện sử dụng}
+  \begin{tabularx}{\linewidth}{@{}llL@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Phiên bản đã dùng} & \textbf{Vai trò} \\
+    \midrule
+    Python              & 3.14.5 (yêu cầu $\geq$ 3.10) & Ngôn ngữ lập trình \\
+    Visual Studio Code  & extension Python, Jupyter & Soạn code, chạy notebook \\
+    pandas              & 3.1.2  & Đọc Excel, xử lý bảng, thống kê \\
+    openpyxl            & 3.1.5  & Engine đọc/ghi \code{.xlsx}, giữ định dạng khi tạo dữ liệu giả \\
+    plotly              & 7.2.0  & Vẽ biểu đồ tương tác, xuất HTML \\
+    streamlit           & 1.68.0 & Giao diện web chạy trên máy \\
+    Faker               & 40.69.0 & Sinh họ tên, địa chỉ tiếng Việt giả \\
+    ipykernel, nbformat & 7.4.0, 5.11.1 & Chạy notebook trong VS Code \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Hình~\ref{fig:tichhop} là sơ đồ tích hợp các thành phần. File dữ liệu giả do
+\code{create_gialap.py} tạo ra được các hàm trong \code{app.py} đọc và phân tích;
+người dùng thao tác qua một trong ba giao diện, và kết quả được xuất thành file báo cáo.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth, font=\small,
+      box/.style={draw, rounded corners, fill=blue!8, align=center,
+                  minimum width=2.9cm, minimum height=1.05cm},
+      core/.style={box, fill=orange!15},
+      file/.style={draw, cylinder, shape border rotate=90, aspect=0.22,
+                   fill=gray!12, align=center, minimum width=2.4cm, minimum height=1.3cm}]
+    \node[box]  (gen)  at (0, 2.2)  {\code{create_gialap.py}\\Sinh dữ liệu giả};
+    \node[file] (xlsx) at (0, 0)    {File Excel\\\code{gialap.xlsx}};
+    \node[core] (core) at (3.7, 0)  {\code{app.py}\\Hàm phân tích};
+    \node[box]  (cli)  at (7.4, 1.6)  {\code{app.py}\\Dòng lệnh};
+    \node[box]  (nb)   at (7.4, 0)    {\code{phan_tich.ipynb}\\Notebook};
+    \node[box]  (web)  at (7.4, -1.6) {\code{ui.py}\\Giao diện web};
+    \node[file] (out)  at (11, 0)   {Báo cáo\\.xlsx, .html};
+    \draw[->] (gen) -- (xlsx);
+    \draw[->] (xlsx) -- (core);
+    \draw[->] (core) -- (cli.west);
+    \draw[->] (core) -- (nb);
+    \draw[->] (core) -- (web.west);
+    \draw[->] (cli.east) -- (out);
+    \draw[->] (nb) -- (out);
+    \draw[->] (web.east) -- (out);
+  \end{tikzpicture}
+  \caption{Sơ đồ tích hợp hệ thống}
+  \label{fig:tichhop}
+\end{figure}
+
+% =============================================================================
+\section{Hướng dẫn cài đặt và chạy thử}
+% =============================================================================
+
+\subsection{Cấu trúc thư mục}
+
+\begin{lstlisting}[style=term]
+quan-ly-nhan-su/
+├── app.py                 # Các hàm phân tích + chương trình dòng lệnh
+├── ui.py                  # Giao diện web (Streamlit)
+├── phan_tich.ipynb        # Notebook phân tích từng bước
+├── create_gialap.py       # Tạo file dữ liệu giả gialap.xlsx
+├── gialap.xlsx            # Dữ liệu mẫu: 200 cán bộ giả
+├── requirements.txt       # Danh sách thư viện
+├── tests/
+│   ├── test_app.py        # Kiểm thử phân tích và sinh dữ liệu giả
+│   └── test_ui.py         # Kiểm thử giao diện
+├── images/                # Ảnh chụp dùng trong README và báo cáo
+├── report/bao_cao.tex     # Báo cáo này
+├── .streamlit/config.toml # Cấu hình giao diện, chỉ mở trên localhost
+└── README.md
+\end{lstlisting}
+
+\subsection{Cài đặt}
+
+\begin{enumerate}
+  \item Cài Python bản 3.10 trở lên (trên Windows tích ô \textit{Add python.exe to
+        PATH}) và Visual Studio Code cùng hai extension \textit{Python} và
+        \textit{Jupyter} của Microsoft.
+  \item Mở thư mục dự án trong VS Code, mở Terminal, tạo môi trường ảo và cài thư viện:
+\begin{lstlisting}[style=term]
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+\end{lstlisting}
+        Nếu PowerShell báo \textit{running scripts is disabled on this system}, chạy
+        \code{Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass} rồi kích
+        hoạt lại \code{.venv}.
+  \item (Không bắt buộc) Tạo lại dữ liệu giả bằng \code{python create_gialap.py},
+        nhấn Enter hai lần để tạo 200 hồ sơ. Chương trình còn cách thứ hai: giữ
+        nguyên tiêu đề và định dạng của một file Excel xuất từ hệ thống thật, xóa dữ
+        liệu thật và điền dữ liệu giả vào; file nguồn không bị sửa.
+\end{enumerate}
+
+\subsection{Chạy thử}
+
+\begin{itemize}
+  \item \textbf{Giao diện web:} chạy \code{streamlit run ui.py}. Trình duyệt mở
+        \code{http://localhost:8501} và tự nạp file mẫu. Có thể chọn \textit{Tải file
+        lên} ở thanh bên để phân tích file khác.
+  \item \textbf{Dòng lệnh:} chạy \code{python app.py}, nhập \code{gialap.xlsx}, chọn
+        \code{3}. Báo cáo nằm trong thư mục \code{gialap_bao_cao/}.
+  \item \textbf{Notebook:} mở \code{phan_tich.ipynb}, chọn kernel \code{.venv}, bấm
+        \textit{Run All}.
+\end{itemize}
+
+\subsection{Tự kiểm tra (Self Test)}
+
+Chạy \code{python app.py} với file mẫu và chọn chạy cả hai tính năng. Sản phẩm vận
+hành đúng khi các con số in ra khớp với số ca lỗi đã cài sẵn trong dữ liệu giả (20
+người thiếu số điện thoại, 10 người dưới 12 tuổi, 8 người ngày sinh sai):
+
+\begin{lstlisting}[style=term]
+Nhập đường dẫn file Excel (.xlsx): gialap.xlsx
+
+Tóm tắt các sheet:
+  1. gialap: 200 dòng dữ liệu, 11 cột
+
+Sheet đang phân tích: gialap
+Số cán bộ/dòng dữ liệu: 200
+Tên người đầu tiên: Trần Minh Linh
+
+Chọn tính năng phân tích:
+  1. Liệt kê cán bộ chưa có số điện thoại
+  2. Kiểm tra ngày sinh và tuổi (yêu cầu từ 12 tuổi)
+  3. Chạy cả hai tính năng
+Lựa chọn (1/2/3): 3
+Đã nhận diện cột số điện thoại: Số điện thoại
+Đã nhận diện cột địa chỉ: Địa chỉ
+Cán bộ chưa có số điện thoại: 20
+Đã nhận diện cột ngày sinh: Ngày sinh
+Cán bộ dưới 12 tuổi hoặc thiếu ngày sinh hợp lệ: 18
+- Đủ 12 tuổi trở lên: 182
+- Dưới 12 tuổi: 10
+- Thiếu/ngày sinh không hợp lệ: 8
+
+Đã xuất báo cáo: gialap_bao_cao\bao_cao_nhan_su.xlsx
+Biểu đồ HTML: gialap_bao_cao
+\end{lstlisting}
+
+Ngoài ra có thể chạy bộ kiểm thử tự động bằng
+\code{python -m unittest discover -s tests -v}; dòng cuối phải là \code{OK}
+(danh sách 17 test ở Phụ lục~\ref{sec:kiemthu}).
+
+% =============================================================================
+\section{Nguyên lý cơ bản}
+% =============================================================================
+
+\subsection{Tích hợp hệ thống}
+
+Dự án không có phần cứng riêng hay máy chủ; mọi thành phần chạy trên cùng một máy
+tính. Bảng~\ref{tab:thanhphan} mô tả vai trò của từng thành phần phần mềm.
+
+\begin{table}[H]
+  \centering
+  \caption{Các thành phần phần mềm}
+  \label{tab:thanhphan}
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Vai trò} \\
+    \midrule
+    \code{app.py} (các hàm)   & \textbf{Lõi phân tích.} Đọc workbook, nhận diện cột, tính tuổi,
+                                thâm niên, kiểm tra dữ liệu, xuất báo cáo. Không phụ thuộc giao diện. \\
+    \code{app.py} (hàm \code{run}) & \textbf{Giao diện dòng lệnh.} Hỏi đường dẫn, chọn sheet,
+                                chọn tính năng, in kết quả. \\
+    \code{ui.py}              & \textbf{Giao diện web.} Streamlit chạy một web server nhỏ trên
+                                \code{localhost:8501}, trình duyệt là phía hiển thị. \\
+    \code{phan_tich.ipynb}    & \textbf{Môi trường thử nghiệm.} Gọi lại các hàm của \code{app.py},
+                                hiển thị bảng và biểu đồ trong từng ô. \\
+    \code{create_gialap.py}   & \textbf{Sinh dữ liệu giả} có kiểm soát số ca lỗi. \\
+    \code{tests/}             & \textbf{Kiểm thử tự động} cho lõi phân tích, sinh dữ liệu
+                                và giao diện. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Hình~\ref{fig:sequence} mô tả trình tự xử lý khi người dùng dùng giao diện web.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth, font=\footnotesize,
+      actor/.style={draw, rounded corners, fill=blue!8, minimum width=2.5cm,
+                    minimum height=0.75cm, font=\small\bfseries}]
+    \node[actor] (u) at (0, 0)    {Người dùng};
+    \node[actor] (w) at (3.9, 0)  {\code{ui.py}};
+    \node[actor] (c) at (7.8, 0)  {\code{app.py}};
+    \node[actor] (e) at (11.7, 0) {File Excel};
+    \foreach \who in {u, w, c, e} {
+      \draw[dashed, gray] (\who.south) -- ++(0, -9.0);
+    }
+    % gửi đi: nét liền; trả về: nét đứt
+    \draw[->] (0, -1.0) -- node[above] {1. Chọn file, ngày kiểm tra} (3.9, -1.0);
+    \draw[->] (3.9, -1.7) -- node[above] {2. \code{read_workbook(file)}} (7.8, -1.7);
+    \draw[->] (7.8, -2.4) -- node[above] {3. \code{pd.read_excel(...)}} (11.7, -2.4);
+    \draw[->, dashed] (11.7, -3.1) -- node[above] {4. Các sheet (DataFrame)} (7.8, -3.1);
+    \draw[->] (3.9, -3.8) -- node[above] {5. \code{find_column()} cho 8 trường} (7.8, -3.8);
+    \draw[->, dashed] (7.8, -4.5) -- node[above] {6. Tên cột nhận diện được} (3.9, -4.5);
+    \draw[->] (3.9, -5.2) -- node[above] {7. \code{analyze_...()}} (7.8, -5.2);
+    \draw[->, dashed] (7.8, -5.9) -- node[above] {8. Bảng kết quả, số lượng} (3.9, -5.9);
+    \draw[->, dashed] (3.9, -6.6) -- node[above] {9. Thẻ chỉ số, biểu đồ, bảng} (0, -6.6);
+    \draw[->] (0, -7.3) -- node[above] {10. Bấm ``Tải báo cáo''} (3.9, -7.3);
+    \draw[->, dashed] (3.9, -8.0) -- node[above] {11. File \code{.xlsx}} (0, -8.0);
+  \end{tikzpicture}
+  \caption{Trình tự xử lý trên giao diện web}
+  \label{fig:sequence}
+\end{figure}
+
+\subsection{Các thuật toán cơ bản}
+
+\subsubsection{Nhận diện cột theo tên tiếng Việt}
+
+Hàm \code{normalize_header} chuẩn hóa tên cột: chuyển chữ thường, tách dấu theo
+Unicode NFD rồi bỏ các ký tự dấu, đổi ``đ'' thành ``d'', thay mọi ký tự không phải
+chữ hoặc số bằng dấu cách. Ví dụ ``Số điện thoại (*)'' thành ``so dien thoai''.
+
+\begin{lstlisting}[language=Python]
+def normalize_header(value: object) -> str:
+    text = unicodedata.normalize("NFD", str(value).strip().lower())
+    text = "".join(char for char in text if unicodedata.category(char) != "Mn")
+    text = text.replace("đ", "d")
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+\end{lstlisting}
+
+Mỗi trường có một danh sách tên gọi trong từ điển \code{ALIASES}. Hàm
+\code{find_column} ưu tiên cột có tên \textbf{khớp chính xác} với một tên gọi; nếu
+không có, lấy các cột có tên \textbf{chứa} một tên gọi và chọn cột có tên ngắn nhất
+(để ``Ngày sinh'' được chọn thay vì ``Nơi sinh và ngày sinh''). Nếu vẫn không tìm
+được, hàm trả về \code{None}: chương trình dòng lệnh cho người dùng chọn cột bằng số
+thứ tự, còn giao diện web hiện thông báo thay vì báo lỗi.
+
+\subsubsection{Phát hiện thiếu số điện thoại}
+
+Một ô bị coi là thiếu khi ô trống (\code{NaN}), hoặc sau khi cắt khoảng trắng hai
+đầu thì là chuỗi rỗng; cách này bắt được cả những ô chỉ gõ dấu cách. Cột ``Dòng
+Excel'' bằng chỉ số dòng của DataFrame cộng 2 (một dòng tiêu đề, và Excel đánh số từ 1),
+giúp người dùng tìm lại đúng dòng trong file gốc.
+
+\begin{lstlisting}[language=Python]
+phone_values = frame[phone_column].astype("string").str.strip()
+missing = frame[phone_column].isna() | phone_values.eq("").fillna(False)
+\end{lstlisting}
+
+\subsubsection{Tính tuổi}
+
+\[
+  \text{tuổi} = \text{năm kiểm tra} - \text{năm sinh} -
+  \begin{cases}
+    1 & \text{nếu (tháng, ngày) kiểm tra} < \text{(tháng, ngày) sinh}\\
+    0 & \text{ngược lại}
+  \end{cases}
+\]
+
+Ngày sinh được đọc bằng \code{pd.to_datetime(..., dayfirst=True, errors="coerce")}:
+hiểu định dạng ngày/tháng/năm kiểu Việt Nam, còn các giá trị sai như ``30/02/1990''
+hay ``không rõ'' trả về \code{NaT} thay vì làm chương trình dừng. Kết quả được xếp
+vào ba nhóm: \textbf{đủ 12 tuổi trở lên}, \textbf{dưới 12 tuổi}, và
+\textbf{thiếu/ngày sinh không hợp lệ}.
+
+\begin{lstlisting}[language=Python]
+def calculate_age(birth_date: object, today: date | None = None) -> int | None:
+    parsed = pd.to_datetime(birth_date, errors="coerce", dayfirst=True)
+    if pd.isna(parsed):
+        return None
+    current_date = today or date.today()
+    birthday = parsed.date()
+    return (current_date.year - birthday.year
+            - ((current_date.month, current_date.day) < (birthday.month, birthday.day)))
+\end{lstlisting}
+
+\subsubsection{Thâm niên công tác}
+
+Thâm niên (năm) bằng số ngày từ ngày vào làm đến ngày kiểm tra chia cho 365,25. Giá
+trị âm (ngày vào làm sau ngày kiểm tra) hoặc ngày không đọc được thì bỏ qua. Các giá
+trị được chia thành năm nhóm bằng \code{pd.cut} với các mốc 0, 1, 3, 5, 10 năm
+(khoảng nửa mở $[a, b)$). Chỉ tính cán bộ \textbf{đang công tác}: hàm
+\code{active_staff} bỏ các dòng có trạng thái ``Đã nghỉ việc''.
+
+\subsubsection{Kiểm tra ngày vào làm}
+
+Hàm \code{check_hire_date} phân loại mỗi ngày vào làm vào một trong năm trạng thái
+theo lưu đồ ở Hình~\ref{fig:hiredate}. Quy tắc: ngày vào làm phải đọc được, không sau
+ngày kiểm tra, và lúc vào làm cán bộ phải đủ 18 tuổi.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=Stealth, font=\small, node distance=0.55cm and 1.3cm,
+      dec/.style={diamond, draw, aspect=2.6, fill=yellow!15, align=center, inner sep=1pt},
+      res/.style={draw, rounded corners, fill=red!10, align=center,
+                  minimum width=4.8cm, minimum height=0.8cm},
+      okres/.style={res, fill=green!15},
+      start/.style={draw, rounded corners=8pt, fill=blue!10, align=center,
+                    minimum height=0.8cm}]
+    \node[start]               (s)  {Ngày sinh, ngày vào làm};
+    \node[dec, below=of s]     (a)  {Đọc được\\ngày vào làm?};
+    \node[res, right=of a]     (m)  {Trống/không đọc được};
+    \node[dec, below=of a]     (b)  {Sau ngày\\kiểm tra?};
+    \node[res, right=of b]     (f)  {Sau ngày kiểm tra};
+    \node[dec, below=of b]     (c)  {Tính được tuổi\\lúc vào làm?};
+    \node[res, right=of c]     (k)  {Không kiểm tra được\\(ngày sinh lỗi)};
+    \node[dec, below=of c]     (d)  {Tuổi lúc vào\\làm $\geq 18$?};
+    \node[res, right=of d]     (u)  {Vào làm khi chưa đủ 18 tuổi};
+    \node[okres, below=of d]   (ok) {Hợp lệ};
+    \draw[->] (s) -- (a);
+    \draw[->] (a) -- node[above] {Không} (m);
+    \draw[->] (a) -- node[left]  {Có}    (b);
+    \draw[->] (b) -- node[above] {Có}    (f);
+    \draw[->] (b) -- node[left]  {Không} (c);
+    \draw[->] (c) -- node[above] {Không} (k);
+    \draw[->] (c) -- node[left]  {Có}    (d);
+    \draw[->] (d) -- node[above] {Không} (u);
+    \draw[->] (d) -- node[left]  {Có}    (ok);
+  \end{tikzpicture}
+  \caption{Lưu đồ kiểm tra ngày vào làm}
+  \label{fig:hiredate}
+\end{figure}
+
+\subsubsection{Sinh dữ liệu giả có kiểm soát}
+
+Hàm \code{generate_records} trong \code{create_gialap.py}:
+
+\begin{itemize}
+  \item Dùng \code{random.Random(2026)} và \code{fake.seed_instance(2026)}: chạy lại
+        trong cùng một ngày luôn ra cùng một bộ dữ liệu, nên các con số kiểm thử cố định.
+  \item Chọn ngẫu nhiên, không trùng, các dòng sẽ bị cài lỗi theo tỉ lệ ở
+        Bảng~\ref{tab:tile}, tối thiểu 1 ca mỗi loại. Thêm 1 người \textbf{vừa tròn
+        12 tuổi} đúng ngày tạo file để kiểm tra giá trị biên (phải được tính là đạt).
+  \item Họ tên ghép từ họ (Faker) + tên đệm theo giới tính + tên (Faker), không trùng
+        nhau. Số di động 10 chữ số với đầu số thật (032, 090, 098…). Email dùng tên
+        miền \code{example.com}. Khoảng 8\% cán bộ có trạng thái ``Đã nghỉ việc''.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Các ca lỗi được cài sẵn trong dữ liệu giả}
+  \label{tab:tile}
+  \begin{tabularx}{\linewidth}{@{}Lrr@{}}
+    \toprule
+    \textbf{Tình huống} & \textbf{Tỉ lệ} & \textbf{Số hồ sơ (trên 200)} \\
+    \midrule
+    Thiếu số điện thoại (ô trống, chuỗi rỗng, chỉ có dấu cách) & 10\% & 20 \\
+    Dưới 12 tuổi                                               & 5\%  & 10 \\
+    Ngày sinh trống hoặc sai (``30/02/1990'', ``không rõ'', ``15/13/1985'') & 4\% & 8 \\
+    Vừa tròn 12 tuổi đúng ngày tạo file                        & --   & 1 \\
+    Ngày vào làm sai: trống, sau ngày tạo file, chưa đủ 18 tuổi & 3\%  & 6 (2 mỗi loại) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Thiết kế cơ sở dữ liệu}
+
+Dự án không dùng hệ quản trị cơ sở dữ liệu. Dữ liệu đầu vào là \textbf{một sheet
+Excel}, mỗi dòng là một cán bộ. Bảng~\ref{tab:cautruc} là cấu trúc sheet
+\code{gialap} trong file \code{gialap.xlsx}.
+
+\begin{table}[H]
+  \centering
+  \caption{Cấu trúc sheet \code{gialap}}
+  \label{tab:cautruc}
+  \begin{tabularx}{\linewidth}{@{}llL@{}}
+    \toprule
+    \textbf{Cột} & \textbf{Kiểu} & \textbf{Ghi chú} \\
+    \midrule
+    Mã cán bộ     & chuỗi & CB0001, CB0002, … \\
+    Họ tên        & chuỗi & 3 chữ, tên đệm theo giới tính \\
+    Giới tính     & chuỗi & Nam hoặc Nữ \\
+    Ngày sinh     & ngày  & có thể trống hoặc ghi sai \\
+    Số điện thoại & chuỗi & 10 chữ số, có thể trống \\
+    Địa chỉ       & chuỗi & Số nhà, tên đường, tỉnh/thành \\
+    Phòng ban     & chuỗi & 5 phòng \\
+    Chức vụ       & chuỗi & Nhân viên, Chuyên viên, …, Trưởng phòng \\
+    Ngày vào làm  & ngày  & có thể trống hoặc sau ngày hiện tại \\
+    Email         & chuỗi & \code{ho.dem.tenN@example.com} \\
+    Trạng thái    & chuỗi & Đang công tác hoặc Đã nghỉ việc \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Công cụ không bắt buộc file phải đúng tên cột như trên. Bảng~\ref{tab:alias} liệt kê
+các trường mà công cụ cần và những tên cột nhận diện được (không phân biệt hoa
+thường, có dấu hay không dấu).
+
+\begin{table}[H]
+  \centering
+  \caption{Các trường cần thiết và tên cột nhận diện được}
+  \label{tab:alias}
+  \begin{tabularx}{\linewidth}{@{}llL@{}}
+    \toprule
+    \textbf{Trường} & \textbf{Dùng cho tính năng} & \textbf{Tên cột nhận diện được} \\
+    \midrule
+    \code{name}       & tất cả & Họ và tên, Họ tên, Tên cán bộ, Họ tên cán bộ, Name, Full name \\
+    \code{address}    & 1      & Địa chỉ, Nơi ở, Address \\
+    \code{phone}      & 1      & Số điện thoại, Điện thoại, SĐT, Phone, Mobile \\
+    \code{birth_date} & 2, 5   & Ngày sinh, Ngày tháng năm sinh, DOB, Date of birth \\
+    \code{gender}     & 3      & Giới tính, Gender \\
+    \code{department} & 3, 4   & Phòng ban, Đơn vị, Bộ phận, Department \\
+    \code{hire_date}  & 4, 5   & Ngày vào làm, Ngày vào, Ngày tuyển dụng, Hire date \\
+    \code{status}     & 3, 4   & Trạng thái, Status (lọc người đang công tác) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+File cấu hình \code{.streamlit/config.toml} gồm ba mục: \code{[browser]} với
+\code{gatherUsageStats = false} (không gửi thống kê sử dụng); \code{[server]} với
+\code{address = "localhost"} (chỉ mở trên máy này); và \code{[theme]} với các khóa
+\code{primaryColor}, \code{baseFontSize}, \code{baseFontWeight},
+\code{headingFontSizes} (màu chủ đạo, cỡ và độ đậm chữ).
+
+\subsection{Các payload}
+
+Dự án không có API hay giao tiếp mạng. Dữ liệu trao đổi giữa các module là
+\textbf{DataFrame} của pandas (Bảng~\ref{tab:payload}), và đầu ra cuối cùng là các
+file báo cáo (Bảng~\ref{tab:output}).
+
+\begin{table}[H]
+  \centering
+  \caption{Dữ liệu trả về của các hàm phân tích}
+  \label{tab:payload}
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    \textbf{Hàm} & \textbf{Trả về} \\
+    \midrule
+    \code{read_workbook}          & \code{dict} \{tên sheet: DataFrame\} \\
+    \code{analyze_missing_phones} & DataFrame: Dòng Excel, Họ tên, Địa chỉ \\
+    \code{analyze_birth_dates}    & DataFrame (Dòng Excel, Họ tên, Ngày sinh, Tuổi, Kết quả)
+                                    và \code{dict} số lượng ba nhóm \\
+    \code{analyze_structure}      & DataFrame phòng ban $\times$ giới tính, có dòng và cột Tổng \\
+    \code{analyze_seniority}      & Series số người theo năm nhóm; DataFrame theo phòng ban
+                                    (Số người, Trung bình, Cao nhất); số người không tính được \\
+    \code{analyze_hire_dates}     & DataFrame (Dòng Excel, Họ tên, Ngày sinh, Ngày vào làm, Kết quả)
+                                    và \code{dict} số lượng năm trạng thái \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{File báo cáo do \code{app.py} xuất ra (thư mục \code{<tên file>_bao_cao/})}
+  \label{tab:output}
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    \textbf{File} & \textbf{Nội dung} \\
+    \midrule
+    \code{bao_cao_nhan_su.xlsx}       & Sheet \code{Tong quan} (cột Chỉ số, Giá trị),
+                                        \code{Thieu so dien thoai}, \code{Kiem tra ngay sinh} \\
+    \code{bieu_do_so_dien_thoai.html} & Biểu đồ cột: đã có / chưa có số điện thoại \\
+    \code{bieu_do_kiem_tra_tuoi.html} & Biểu đồ cột: kết quả kiểm tra ngày sinh \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Nút \textit{Tải báo cáo Excel} trên giao diện web tạo một file gồm sheet
+\code{Tong quan} và một sheet cho mỗi phân tích, kể cả ba phân tích mở rộng.
+
+\subsection{Đặc tả hàm}
+
+Các hàm chính, viết theo dạng chú thích \code{@param} (tham số vào) và
+\code{@return} (kết quả ra). Mọi hàm phân tích nhận vào một DataFrame (bảng dữ
+liệu của một sheet) cùng tên các cột cần dùng, đã tìm bằng \code{find_column}.
+
+\begin{lstlisting}[language=Python]
+# ---------------------------- app.py: đọc file, nhận diện cột ----------------------------
+
+def normalize_header(value: object) -> str:
+    """
+    Chuẩn hóa tên cột để so khớp: chữ thường, bỏ dấu, đổi "đ" thành "d",
+    thay ký tự đặc biệt bằng dấu cách.
+    @param  value   Tên cột gốc (chuỗi hoặc giá trị bất kỳ). Ví dụ "Số điện thoại (*)".
+    @return Chuỗi đã chuẩn hóa. Ví dụ "so dien thoai".
+    """
+
+def find_column(frame: pd.DataFrame, field: str) -> str | None:
+    """
+    Tìm cột ứng với một trường dữ liệu theo danh sách tên gọi ALIASES.
+    @param  frame   Bảng dữ liệu của một sheet.
+    @param  field   Khóa trường: "name", "address", "phone", "birth_date",
+                    "gender", "department", "hire_date" hoặc "status".
+    @return Tên cột gốc trong frame, hoặc None nếu không nhận diện được.
+    """
+
+def read_workbook(path: Path) -> dict[str, pd.DataFrame]:
+    """
+    Đọc toàn bộ các sheet của file Excel.
+    @param  path    Đường dẫn file .xlsx (hoặc đối tượng file trong bộ nhớ).
+    @return Từ điển {tên sheet: DataFrame}. Dòng đầu mỗi sheet là tiêu đề cột.
+    """
+
+# ---------------------------- app.py: tính năng 1 và 2 ----------------------------
+
+def calculate_age(birth_date: object, today: date | None = None) -> int | None:
+    """
+    Tính tuổi tròn.
+    @param  birth_date  Ngày sinh: kiểu ngày, hoặc chuỗi dạng ngày/tháng/năm.
+    @param  today       Ngày kiểm tra. Mặc định là hôm nay.
+    @return Số tuổi, hoặc None nếu ngày sinh trống hay không đọc được.
+    """
+
+def analyze_missing_phones(frame: pd.DataFrame, phone_column: str,
+                           name_column: str, address_column: str) -> pd.DataFrame:
+    """
+    Tính năng 1: liệt kê cán bộ chưa có số điện thoại.
+    @param  frame           Bảng dữ liệu cán bộ.
+    @param  phone_column    Tên cột số điện thoại.
+    @param  name_column     Tên cột họ tên.
+    @param  address_column  Tên cột địa chỉ.
+    @return DataFrame gồm các cột "Dòng Excel", "Họ tên", "Địa chỉ"; mỗi dòng là
+            một cán bộ có ô số điện thoại trống hoặc chỉ có dấu cách.
+    """
+
+def analyze_birth_dates(frame: pd.DataFrame, name_column: str, birth_date_column: str,
+                        today: date | None = None) -> tuple[pd.DataFrame, dict[str, int]]:
+    """
+    Tính năng 2: kiểm tra ngày sinh, yêu cầu từ 12 tuổi trở lên.
+    @param  frame               Bảng dữ liệu cán bộ.
+    @param  name_column         Tên cột họ tên.
+    @param  birth_date_column   Tên cột ngày sinh.
+    @param  today               Ngày kiểm tra. Mặc định là hôm nay.
+    @return (report, counts):
+            report: DataFrame "Dòng Excel", "Họ tên", "Ngày sinh", "Tuổi", "Kết quả"
+                    của những người không đạt;
+            counts: số người ở 3 nhóm "Đủ 12 tuổi trở lên", "Dưới 12 tuổi",
+                    "Thiếu/ngày sinh không hợp lệ".
+    """
+
+# ---------------------------- app.py: 3 phân tích mở rộng ----------------------------
+
+def active_staff(frame: pd.DataFrame, status_column: str | None) -> pd.DataFrame:
+    """
+    Lọc cán bộ đang công tác.
+    @param  frame           Bảng dữ liệu cán bộ.
+    @param  status_column   Tên cột trạng thái, hoặc None nếu file không có cột này.
+    @return Các dòng có trạng thái khác "Đã nghỉ việc". Nếu status_column là None
+            thì trả lại nguyên frame.
+    """
+
+def analyze_structure(frame: pd.DataFrame, department_column: str,
+                      gender_column: str) -> pd.DataFrame:
+    """
+    Cơ cấu nhân sự theo phòng ban và giới tính.
+    @param  frame               Bảng cán bộ (nên lọc qua active_staff trước).
+    @param  department_column   Tên cột phòng ban.
+    @param  gender_column       Tên cột giới tính.
+    @return Bảng chéo: mỗi dòng một phòng ban, mỗi cột một giới tính, thêm cột
+            và dòng "Tổng"; sắp giảm dần theo tổng số người.
+    """
+
+def analyze_seniority(frame: pd.DataFrame, hire_date_column: str,
+                      department_column: str | None = None,
+                      today: date | None = None) -> tuple[pd.Series, pd.DataFrame | None, int]:
+    """
+    Thâm niên công tác = (ngày kiểm tra - ngày vào làm) / 365,25 năm.
+    @param  frame               Bảng cán bộ (nên lọc qua active_staff trước).
+    @param  hire_date_column    Tên cột ngày vào làm.
+    @param  department_column   Tên cột phòng ban. None thì bỏ qua bảng theo phòng ban.
+    @param  today               Ngày kiểm tra. Mặc định là hôm nay.
+    @return (counts, by_department, missing):
+            counts: số người ở 5 nhóm "Dưới 1 năm", "1–3 năm", "3–5 năm",
+                    "5–10 năm", "Từ 10 năm";
+            by_department: "Số người", "Trung bình (năm)", "Cao nhất (năm)" theo
+                    phòng ban, hoặc None;
+            missing: số người không tính được (ngày trống, sai, hoặc sau ngày kiểm tra).
+    """
+
+def check_hire_date(birth_date: object, hire_date: object,
+                    today: date | None = None) -> str:
+    """
+    Phân loại ngày vào làm của một cán bộ.
+    @param  birth_date  Ngày sinh.
+    @param  hire_date   Ngày vào làm.
+    @param  today       Ngày kiểm tra. Mặc định là hôm nay.
+    @return Một trong 5 trạng thái: "Hợp lệ", "Vào làm khi chưa đủ 18 tuổi",
+            "Sau ngày kiểm tra", "Trống/không đọc được",
+            "Không kiểm tra được (ngày sinh lỗi)".
+    """
+
+def analyze_hire_dates(frame: pd.DataFrame, name_column: str, birth_date_column: str,
+                       hire_date_column: str,
+                       today: date | None = None) -> tuple[pd.DataFrame, dict[str, int]]:
+    """
+    Kiểm tra ngày vào làm của toàn bộ cán bộ bằng check_hire_date.
+    @param  frame               Bảng dữ liệu cán bộ.
+    @param  name_column         Tên cột họ tên.
+    @param  birth_date_column   Tên cột ngày sinh.
+    @param  hire_date_column    Tên cột ngày vào làm.
+    @param  today               Ngày kiểm tra. Mặc định là hôm nay.
+    @return (report, counts):
+            report: DataFrame "Dòng Excel", "Họ tên", "Ngày sinh", "Ngày vào làm",
+                    "Kết quả" của các dòng không hợp lệ;
+            counts: số người ở từng trạng thái trong 5 trạng thái.
+    """
+
+# ---------------------------- app.py: xuất báo cáo ----------------------------
+
+def export_reports(output_directory: Path, source_name: str,
+                   phone_report: pd.DataFrame | None = None,
+                   age_report: pd.DataFrame | None = None,
+                   age_counts: dict[str, int] | None = None,
+                   phone_counts: tuple[int, int] | None = None) -> Path:
+    """
+    Ghi báo cáo Excel và biểu đồ HTML.
+    @param  output_directory    Thư mục lưu kết quả; tự tạo nếu chưa có.
+    @param  source_name         Tên file Excel nguồn, ghi vào sheet "Tong quan".
+    @param  phone_report        Kết quả analyze_missing_phones, hoặc None.
+    @param  age_report          Bảng report của analyze_birth_dates, hoặc None.
+    @param  age_counts          Bảng counts của analyze_birth_dates, hoặc None.
+    @param  phone_counts        (số người thiếu số điện thoại, tổng số cán bộ), hoặc None.
+    @return Đường dẫn file bao_cao_nhan_su.xlsx. Biểu đồ chỉ được vẽ cho phần có dữ liệu.
+    """
+
+# ---------------------------- create_gialap.py ----------------------------
+
+def create_sample_gialap(output_path: Path = Path("gialap.xlsx"), record_count: int = 200,
+                         today: date | None = None, overwrite: bool = False) -> Path:
+    """
+    Cách 1: tạo file dữ liệu giả từ đầu, có sẵn các ca lỗi.
+    @param  output_path     Đường dẫn file kết quả.
+    @param  record_count    Số hồ sơ cần tạo (lớn hơn 0).
+    @param  today           Ngày dùng để tính tuổi khi sinh dữ liệu. Mặc định là hôm nay.
+    @param  overwrite       True: cho phép ghi đè file đã có.
+    @return Đường dẫn file đã tạo. Báo lỗi FileExistsError nếu file đã có mà
+            overwrite là False.
+    """
+
+def create_gialap(source_path: Path, sheet_header_rows: dict[str, int],
+                  record_count: int = 20, output_path: Path | None = None,
+                  overwrite: bool = False, today: date | None = None) -> Path:
+    """
+    Cách 2: giữ tiêu đề và định dạng của file thật, thay toàn bộ dữ liệu bằng dữ liệu giả.
+    @param  source_path         File Excel nguồn (không bị sửa).
+    @param  sheet_header_rows   {tên sheet: số dòng tiêu đề}. Sheet không có trong
+                                danh sách được giữ nguyên.
+    @param  record_count        Số hồ sơ giả ghi vào mỗi sheet (các sheet dùng chung
+                                một bộ hồ sơ).
+    @param  output_path         File kết quả. Mặc định là gialap.xlsx cạnh file nguồn.
+    @param  overwrite           True: cho phép ghi đè file đã có.
+    @param  today               Ngày dùng để tính tuổi khi sinh dữ liệu.
+    @return Đường dẫn file đã tạo. Báo lỗi ValueError nếu file kết quả trùng file nguồn.
+    """
+\end{lstlisting}
+
+Tham số \code{today} có ở mọi hàm liên quan đến ngày tháng: kiểm thử truyền một ngày
+cố định nên kết quả không đổi theo ngày chạy, còn giao diện web truyền ngày người dùng
+chọn ở ô \textit{Ngày kiểm tra}.
+
+\subsection{Phát sinh}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{Lỗi: \code{UnicodeEncodeError} khi in tiếng Việt ra Terminal Windows}
+  \begin{itemize}
+    \item Chi tiết: chạy \code{python app.py} bị dừng ngay ở lệnh \code{print} đầu tiên có dấu.
+    \item Nguyên nhân: console Windows mặc định dùng bảng mã cp1252, không có ký tự tiếng Việt.
+    \item Giải pháp: khi chạy trực tiếp, \code{app.py} gọi
+          \code{reconfigure(encoding="utf-8")} cho \code{sys.stdout} và \code{sys.stderr}.
+  \end{itemize}
+
+  \item \textbf{Lỗi: notebook báo ``notebook controller is DISPOSED''}
+  \begin{itemize}
+    \item Chi tiết: bấm chạy ô trong VS Code thì báo lỗi, không chạy được.
+    \item Nguyên nhân: extension Jupyter của VS Code bản cũ, mất kết nối với kernel.
+    \item Giải pháp: Reload Window, chọn lại kernel \code{.venv}, cập nhật extension.
+          Thêm \code{.vscode/settings.json} để VS Code tự chọn \code{.venv}.
+  \end{itemize}
+
+  \item \textbf{Lỗi: notebook báo \code{NameError: name 'Path' is not defined}}
+  \begin{itemize}
+    \item Chi tiết: sau khi kernel khởi động lại, chạy một ô có dùng \code{Path} thì
+          báo lỗi, dù trước đó notebook vẫn chạy bình thường.
+    \item Nguyên nhân: các lệnh \code{import} nằm rải rác ở nhiều ô; sau khi khởi động
+          lại kernel, chạy một ô ở giữa thì thiếu import.
+    \item Giải pháp: gom toàn bộ import và cấu hình vào ô số 1.
+  \end{itemize}
+
+  \item \textbf{Vấn đề: Faker tiếng Việt sinh dữ liệu trông không giống thật}
+  \begin{itemize}
+    \item Chi tiết: có tên theo thứ tự kiểu phương Tây, kèm tiền tố, tên đệm không
+          khớp giới tính; số điện thoại không đúng dạng di động Việt Nam.
+    \item Giải pháp: chỉ lấy họ và tên từ Faker, tự ghép họ + tên đệm theo giới tính
+          + tên; tự sinh số điện thoại từ danh sách đầu số thật.
+  \end{itemize}
+
+  \item \textbf{Lỗi: giao diện web dừng khi gặp ô ngày trống}
+  \begin{itemize}
+    \item Chi tiết: mở tab Ngày vào làm với file có ô ngày vào làm trống thì trang báo
+          lỗi \code{ValueError: NaTType does not support strftime} thay vì hiện bảng.
+    \item Nguyên nhân: gọi \code{strftime} trên giá trị \code{NaT} (ngày rỗng của pandas).
+    \item Giải pháp: kiểm tra \code{NaT} trước khi định dạng, hiển thị ô trống.
+  \end{itemize}
+
+  \item \textbf{Vấn đề bảo mật: Streamlit mặc định mở ra cả mạng LAN}
+  \begin{itemize}
+    \item Chi tiết: khi chạy, Streamlit in thêm ``Network URL''; máy khác cùng mạng
+          truy cập được và xem được dữ liệu nhân sự.
+    \item Giải pháp: đặt \code{server.address = "localhost"} và tắt
+          \code{gatherUsageStats} trong \code{.streamlit/config.toml}.
+  \end{itemize}
+
+  \item \textbf{Vấn đề: ngày vào làm trước cả ngày sinh bị xếp chung nhóm ``chưa đủ 18 tuổi''}
+  \begin{itemize}
+    \item Chi tiết: trong file mẫu có 3 người như vậy (dòng Excel 109, 133, 155). Tuổi
+          lúc vào làm tính ra số âm nên rơi vào nhóm ``Vào làm khi chưa đủ 18 tuổi''.
+    \item Nguyên nhân: người có ngày sinh bị cài lỗi được gán ngày vào làm ngẫu nhiên
+          trong 15 năm gần đây, không ràng buộc với ngày sinh.
+    \item Giải pháp: chưa có. Có thể tách thêm trạng thái ``Vào làm trước ngày sinh''.
+  \end{itemize}
+
+  \item \textbf{Vấn đề: thâm niên cao nhất của Phòng Công nghệ thông tin là 39,7 năm}
+  \begin{itemize}
+    \item Chi tiết: ở tab Thâm niên, bảng theo phòng ban cho Phòng Công nghệ thông tin
+          ``Cao nhất 39,7 năm'', trong khi dữ liệu giả chỉ sinh ngày vào làm trong 15 năm
+          gần đây.
+    \item Nguyên nhân: con số đến từ một ca \textbf{cố ý cài lỗi} (dòng 179: vào làm
+          năm 1987 khi mới 14 tuổi). Phân tích thâm niên hiện chưa loại các ngày vào
+          làm không hợp lệ.
+    \item Giải pháp: chưa có. Có thể chỉ tính thâm niên cho các dòng ``Hợp lệ'' ở bước
+          kiểm tra ngày vào làm.
+  \end{itemize}
+\end{enumerate}
+
+% =============================================================================
+\section{Kết quả}
+% =============================================================================
+
+Kết quả chạy trên file mẫu \code{gialap.xlsx} (200 cán bộ), ngày kiểm tra 16/12/2026.
+Các con số khớp với số ca lỗi đã cài sẵn khi sinh dữ liệu (Bảng~\ref{tab:tile}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kết quả trên file mẫu}
+  \label{tab:ketqua}
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    \textbf{Chỉ số} & \textbf{Kết quả} \\
+    \midrule
+    Tổng số cán bộ / đang công tác & 200 / 185 (15 người đã nghỉ việc) \\
+    Người đầu tiên trong danh sách & Trần Minh Linh \\
+    Chưa có số điện thoại          & 20 \\
+    Kiểm tra ngày sinh             & 182 đạt, 10 dưới 12 tuổi, 8 trống hoặc sai \\
+    Cơ cấu đang công tác           & 101 nam, 84 nữ, 5 phòng ban \\
+    Thâm niên (đang công tác)      & Dưới 1 năm: 18; 1--3 năm: 24; 3--5 năm: 31; 5--10 năm: 61;
+                                     từ 10 năm: 48; 3 người không tính được \\
+    Ngày vào làm cần xem lại       & 25: 13 chưa đủ 18 tuổi, 2 sau ngày kiểm tra, 2 trống,
+                                     8 không kiểm tra được do ngày sinh lỗi \\
+    Kiểm thử tự động               & 17/17 test đạt \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Đáng chú ý, 13 ca ``chưa đủ 18 tuổi'' gồm 2 ca cài lỗi ngày vào làm, 10 người dưới
+12 tuổi và 1 người vừa tròn 12 tuổi: công cụ bắt được cả những ca không được cài trực
+tiếp vào cột ngày vào làm. Tương tự, 8 ca ``không kiểm tra được'' chính là 8 người có
+ngày sinh sai.
+
+Các hình dưới đây chụp giao diện web ở độ rộng 1440 điểm ảnh. Phía trên mỗi hình là
+dòng thông tin (file, sheet, người đầu tiên, ngày kiểm tra) và năm thẻ chỉ số tổng hợp;
+phía dưới là nội dung của từng tab.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{01_so_dien_thoai.png}
+  \caption{Tab Số điện thoại: 20 cán bộ chưa có số điện thoại, kèm họ tên, địa chỉ và
+           dòng trong file Excel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{02_ngay_sinh.png}
+  \caption{Tab Ngày sinh: 18 trường hợp không đạt theo nguyên nhân, và phân bố tuổi}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{03_co_cau_phong_ban.png}
+  \caption{Tab Cơ cấu phòng ban: Phòng Hành chính đông nhất (43 người); Phòng Công nghệ
+           thông tin chênh lệch giới tính nhiều nhất (25 nam, 11 nữ)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{04_tham_nien.png}
+  \caption{Tab Thâm niên: nhóm 5--10 năm đông nhất (61 người); Phòng Nhân sự có thâm
+           niên trung bình cao nhất (7,6 năm)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{05_ngay_vao_lam.png}
+  \caption{Tab Ngày vào làm: 25 trường hợp cần xem lại theo từng loại lỗi}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{06_du_lieu_goc.png}
+  \caption{Tab Dữ liệu gốc: toàn bộ sheet đang phân tích và các cột đã nhận diện}
+\end{figure}
+
+% =============================================================================
+\section{Kết luận}
+% =============================================================================
+
+\subsection{Kết quả đạt được}
+
+\begin{itemize}
+  \item Hoàn thành đúng luồng của đề bài: hỏi đường dẫn file, tóm tắt dữ liệu, chọn
+        tính năng, thống kê và vẽ biểu đồ.
+  \item Hai tính năng bắt buộc cho kết quả khớp hoàn toàn với số ca lỗi đã cài trong
+        dữ liệu giả, kể cả trường hợp biên vừa tròn 12 tuổi.
+  \item Bổ sung ba phân tích mở rộng (cơ cấu phòng ban, thâm niên, ngày vào làm), giao
+        diện web trực quan và notebook để thử nghiệm.
+  \item Có 17 test tự động bao phủ phần phân tích, sinh dữ liệu và giao diện.
+  \item Đảm bảo an toàn dữ liệu: chỉ dùng dữ liệu giả, giao diện chỉ mở trên máy cá nhân.
+\end{itemize}
+
+\subsection{Hạn chế}
+
+\begin{itemize}
+  \item Mới đọc được file \code{.xlsx}; file \code{.xls} cũ phải chuyển định dạng trước.
+  \item Chưa dùng thư viện \textbf{calamine} nêu trong từ khóa đề bài; công cụ hiện
+        đọc file bằng engine mặc định của pandas (openpyxl).
+  \item Chỉ kiểm tra số điện thoại có hay không, chưa kiểm tra đúng định dạng.
+  \item Chưa tách riêng trường hợp ngày vào làm trước ngày sinh, và thâm niên chưa loại
+        các ngày vào làm không hợp lệ (mục Phát sinh 7, 8).
+\end{itemize}
+
+\subsection{Hướng phát triển}
+
+\begin{itemize}
+  \item Dùng \code{python-calamine} (\code{pd.read_excel(..., engine="calamine")}) để
+        đọc file nhanh hơn và hỗ trợ thêm \code{.xls}, \code{.ods}.
+  \item Kiểm tra định dạng số điện thoại, email, số định danh; phát hiện hồ sơ trùng.
+  \item Xuất báo cáo PDF; lưu lịch sử các lần kiểm tra để so sánh theo thời gian.
+\end{itemize}
+
+% =============================================================================
+\appendix
+\section{Danh sách kiểm thử tự động}
+\label{sec:kiemthu}
+% =============================================================================
+
+Chạy bằng lệnh \code{python -m unittest discover -s tests -v}. Kết quả: 17/17 test đạt.
+
+\begin{table}[H]
+  \centering
+  \caption{Các test tự động}
+  \small
+  \begin{tabularx}{\linewidth}{@{}rlL@{}}
+    \toprule
+    \textbf{STT} & \textbf{Nhóm} & \textbf{Nội dung kiểm tra} \\
+    \midrule
+    1  & Phân tích & Nhận diện được các tên cột tiếng Việt \\
+    2  & Phân tích & Tính tuổi đúng theo sinh nhật trong năm đã qua hay chưa \\
+    3  & Phân tích & Danh sách thiếu số điện thoại có họ tên và địa chỉ \\
+    4  & Phân tích & Kiểm tra ngày sinh liệt kê người dưới 12 tuổi và ngày không đọc được \\
+    5  & Phân tích & Xuất được file Excel báo cáo và biểu đồ HTML \\
+    6  & Phân tích & Chương trình dòng lệnh đọc file giả và xuất cả hai báo cáo \\
+    7  & Sinh dữ liệu & Cách 2: xóa dữ liệu cũ, ghi dữ liệu giả, giữ định dạng \\
+    8  & Sinh dữ liệu & Không ghi đè file nguồn hoặc file đã tồn tại \\
+    9  & Sinh dữ liệu & File mẫu có 200 dòng và đủ các tình huống lỗi \\
+    10 & Sinh dữ liệu & Chạy \code{create_gialap.py} tạo được file mẫu mặc định \\
+    11 & Mở rộng & Lọc bỏ người đã nghỉ việc \\
+    12 & Mở rộng & Đếm đúng cơ cấu theo phòng ban và giới tính \\
+    13 & Mở rộng & Chia nhóm thâm niên, bỏ qua ngày trống hoặc sau ngày kiểm tra \\
+    14 & Mở rộng & Phát hiện đúng từng loại lỗi ngày vào làm \\
+    15 & Giao diện & File mẫu: hiện đủ thẻ chỉ số, các tab và nút tải báo cáo \\
+    16 & Giao diện & File thiếu cột: hiện thông báo thay vì báo lỗi \\
+    17 & Giao diện & Chế độ tải file: chờ người dùng chọn file \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

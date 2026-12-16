@@ -2,3 +2,15 @@
 __pycache__/
 *.py[cod]
 *_bao_cao/
+
+# File tạm khi biên dịch LaTeX
+report/*.aux
+report/*.log
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.out
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+report/*.xdv
