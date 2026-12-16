@@ -4,7 +4,7 @@ Công cụ Python đọc file Excel danh sách cán bộ, kiểm tra chất lư�
 thống kê và vẽ biểu đồ. Toàn bộ dự án dùng **dữ liệu giả lập**, không dùng dữ
 liệu cán bộ thật.
 
-> Báo cáo LaTeX đầy đủ nằm trong thư mục [report/](./report/).
+> Báo cáo đầy đủ (thêm phần kết luận và danh sách kiểm thử): [report/bao_cao.md](./report/bao_cao.md).
 
 ## GIỚI THIỆU
 
@@ -119,7 +119,7 @@ quan-ly-nhan-su/
 │   └── test_ui.py         # Kiểm thử giao diện
 ├── images/                # Ảnh chụp dùng trong README và báo cáo
 ├── report/
-│   └── bao_cao.tex        # Báo cáo LaTeX
+│   └── bao_cao.md         # Báo cáo đồ án (Markdown)
 ├── .streamlit/config.toml # Cấu hình giao diện, chỉ mở trên localhost
 ├── .vscode/settings.json  # VS Code tự chọn môi trường .venv
 └── README.md
